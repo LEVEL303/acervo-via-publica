@@ -10,23 +10,25 @@
 
 <body class="bg-gray-100 min-h-screen flex flex-col">
 
-    <nav class="bg-indigo-900 text-white p-4 shadow-md">
-        <div class="w-full mx-auto flex justify-between items-center">
-            <h1 class="text-xl font-bold">Acervo Via Pública — Admin</h1>
-            
-            <div class="flex items-center space-x-4">
-                <div>
-                    <?= htmlspecialchars($_SESSION['admin_name'] ?? '') ?>
-                </div>
+    <header class="bg-indigo-900 text-white shadow-md">
+        <nav class="p-4">
+            <div class="w-full mx-auto flex justify-between items-center">
+                <h1 class="text-xl font-bold">Acervo Via Pública — Admin</h1>
+                
+                <div class="flex items-center space-x-4">
+                    <div>
+                        <?= htmlspecialchars($_SESSION['admin_name'] ?? '') ?>
+                    </div>
 
-                <a href="?route=logout" 
-                   onclick="return confirm('Deseja realmente sair do painel administrativo?');" 
-                   class="bg-red-600 hover:bg-red-700 px-3 py-2 rounded text-sm font-medium transition-colors">
-                    Sair do Painel
-                </a>
+                    <a href="?route=logout" 
+                    onclick="return confirm('Deseja realmente sair do painel administrativo?');" 
+                    class="bg-red-600 hover:bg-red-700 px-3 py-2 rounded text-sm font-medium transition-colors">
+                        Sair do Painel
+                    </a>
+                </div>
             </div>
-        </div>
-    </nav>
+        </nav>
+    </header>
 
     <div class="flex flex-1">
         <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col p-4 space-y-2 shadow-inner">

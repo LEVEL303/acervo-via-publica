@@ -2,6 +2,7 @@
 
 use src\Controllers\AuthController;
 use src\Controllers\AuthorController;
+use src\Controllers\HomeController;
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -38,8 +39,14 @@ switch ($route) {
         $controller = new AuthorController();
         $controller->create();
         break;
+    
+    case 'authors':
+        $controller = new HomeController();
+        $controller->authors();
+        break;
 
     case 'home':
     default:
-        echo "Página inicial";
+        $controller = new HomeController();
+        $controller->index();
 }
