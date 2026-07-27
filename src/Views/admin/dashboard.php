@@ -39,32 +39,18 @@
             <?php if (isset($success)): ?>
                 <div id="success-alert" class="flex mb-5 items-center justify-between rounded-lg border border-green-300 bg-green-100 px-4 py-3 text-green-800">
                     <span><?= $success ?></span>
-
-                    <button
-                        type="button"
-                        class="ml-4 text-green-700 hover:text-green-900"
-                        onclick="document.getElementById('success-alert').remove()"
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                            viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    <button type="button" class="ml-4 text-green-700 hover:text-green-900" onclick="document.getElementById('success-alert').remove()">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </button>
                 </div>
             <?php elseif (isset($error)): ?>
                 <div id="error-alert" class="flex mb-5 items-center justify-between rounded-lg border border-red-300 bg-red-100 px-4 py-3 text-red-800">
                     <span><?= $error ?></span>
-
-                    <button
-                        type="button"
-                        class="ml-4 text-red-700 hover:text-red-900"
-                        onclick="document.getElementById('error-alert').remove()"
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                            viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    <button type="button" class="ml-4 text-red-700 hover:text-red-900" onclick="document.getElementById('error-alert').remove()">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </button>
                 </div>
@@ -77,12 +63,54 @@
                 <div class="bg-white rounded-lg shadow p-6">
                     <div class="flex justify-between items-center mb-6">
                         <h2 class="text-xl font-bold text-gray-800">Autores</h2>
-                        <a href="?route=admin/authors&action=create" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-md text-sm font-medium shadow transition-colors">
+                        <a href="?route=admin/authors/create&action=create" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-md text-sm font-medium shadow transition-colors">
                             Cadastrar Autor
                         </a>
                     </div>
-                    <div class="border-4 border-dashed border-gray-200 rounded-lg h-48 flex items-center justify-center text-gray-400">
-                        Listagem de autores
+
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nome</th>
+                                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Livros Cadastrados</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <?php foreach ($authors as $author): ?>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                            <?= htmlspecialchars($author['name']) ?>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
+                                            <?= htmlspecialchars($author['total_books']) ?>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                                            <button type="button" 
+                                                    onclick="openModal(
+                                                        '<?= htmlspecialchars(addslashes($author['name'])) ?>', 
+                                                        '<?= htmlspecialchars(addslashes($author['biography'])) ?>', 
+                                                        '<?= htmlspecialchars($author['photo_url'] ?? '') ?>'
+                                                    )" 
+                                                    class="text-indigo-600 hover:text-indigo-900">
+                                                Ver mais
+                                            </button>
+                                            <a href="#" class="text-amber-600 hover:text-amber-900">Editar</a>
+                                            <a href="#" class="text-red-600 hover:text-red-900">Excluir</a>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="flex justify-between items-center mt-6 pt-4 border-t border-gray-200">
+                        <span class="text-sm text-gray-600">Página <?= $page . ' de ' . $totalPages ?></span>
+                        <div class="space-x-2">
+                            <a href="?route=admin/authors&page=<?= (($page - 1) >= 1) ? ($page - 1) : $page ?>" class="px-3 py-1 border rounded text-sm bg-gray-50 hover:bg-gray-100">Anterior</a>
+                            <a href="?route=admin/authors&page=<?= (($page + 1) <= $totalPages) ? ($page + 1) : $page ?>" class="px-3 py-1 border rounded text-sm bg-gray-50 hover:bg-gray-100">Próxima</a>
+                        </div>
                     </div>
                 </div>
             <?php elseif ($action === 'create'): ?>
@@ -100,7 +128,7 @@
                         </div>
                         <div>
                             <label for="photo" class="block text-sm font-medium text-gray-700">Foto do Autor (Opcional)</label>
-                            <input type="file" name="photo" id="photo" accept="image/*" class="mt-1 block w-fit text-sm text-gray-500 ile:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                            <input type="file" name="photo" id="photo" accept="image/*" class="mt-1 block w-fit text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
                         </div>
                         <div class="flex justify-end space-x-3 pt-4">
                             <a href="?route=admin/authors" class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">Cancelar</a>
@@ -111,7 +139,54 @@
             <?php endif; ?>
         </main>
     </div>
-    
+
+    <div id="authorModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-lg max-w-lg w-full p-6 shadow-xl relative space-y-4">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 id="modalName" class="text-lg font-bold text-gray-800"></h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 font-bold text-xl">&times;</button>
+            </div>
+            
+            <div class="flex flex-col items-center space-y-3">
+                <img id="modalPhoto" src="" alt="Foto do Autor" class="w-32 h-32 object-cover rounded-full hidden border">
+                <p id="modalPhotoPlaceholder" class="text-xs text-gray-400 italic hidden">Sem foto cadastrada</p>
+            </div>
+
+            <div>
+                <h4 class="text-xs font-semibold text-gray-500 uppercase mb-1">Biografia</h4>
+                <p id="modalBio" class="text-sm text-gray-700 whitespace-pre-line"></p>
+            </div>
+
+            <div class="flex justify-end pt-2">
+                <button onclick="closeModal()" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md text-sm font-medium hover:bg-gray-300">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openModal(name, bio, photoUrl) {
+            document.getElementById('modalName').textContent = name;
+            document.getElementById('modalBio').textContent = bio;
+
+            const photoImg = document.getElementById('modalPhoto');
+            const photoPlaceholder = document.getElementById('modalPhotoPlaceholder');
+
+            if (photoUrl && photoUrl.trim() !== '') {
+                photoImg.src = photoUrl;
+                photoImg.classList.remove('hidden');
+                photoPlaceholder.classList.add('hidden');
+            } else {
+                photoImg.classList.add('hidden');
+                photoPlaceholder.classList.remove('hidden');
+            }
+
+            document.getElementById('authorModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('authorModal').classList.add('hidden');
+        }
+    </script>
 </body>
 
 </html>

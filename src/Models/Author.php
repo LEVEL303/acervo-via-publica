@@ -33,4 +33,31 @@ class Author
 
         return $stmt->execute();
     }
+
+    public static function getPaginated(int $page = 1, int $perPage = 30): array
+    {
+        $db = Database::getConnection();
+        $offset = ($page - 1) * $perPage;
+
+        $query = "SELECT a.*, COUNT(ab.book_id) AS total_books
+                  FROM authors a 
+                  LEFT JOIN author_book ab ON a.id = ab.author_id
+                  GROUP BY a.id
+                  ORDER BY a.name ASC
+                  LIMIT :limit OFFSET :offset";
+
+        $stmt = $db->prepare($query);
+        $stmt->bindValue('limit', $perPage, PDO::PARAM_INT);
+        $stmt->bindValue('offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
+
+    public static function getTotalCount(): int
+    {
+        $db = Database::getConnection();
+        $query = "SELECT COUNT(*) FROM authors";
+        return (int) $db->query($query)->fetchColumn();
+    }
 }

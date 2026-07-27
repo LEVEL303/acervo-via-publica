@@ -30,12 +30,8 @@ switch ($route) {
 
     case 'admin/dashboard':
     case 'admin/authors':
-        if (!isset($_SESSION['admin_id'])) {
-            header('Location: ?route=login');
-            exit;
-        }
-        
-        require_once __DIR__ . '/../src/Views/admin/dashboard.php';
+        $controller = new AuthorController();
+        $controller->index();
         break;
 
     case 'admin/authors/create':       

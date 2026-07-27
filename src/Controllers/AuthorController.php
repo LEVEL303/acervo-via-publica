@@ -59,4 +59,18 @@ class AuthorController extends Controller
 
         require_once __DIR__ . '/../Views/admin/dashboard.php';
     }
+
+    public function index(): void
+    {
+        $this->requireAdmin();
+
+        $page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT) ?: 1;
+        $perPage = 30;
+
+        $authors = Author::getPaginated($page, $perPage);
+        $totalAuthors = Author::getTotalCount();
+        $totalPages = (int) ceil($totalAuthors / $perPage);
+
+        require_once __DIR__ . '/../Views/admin/dashboard.php';
+    }
 }
