@@ -57,6 +57,7 @@ class AuthorController extends Controller
             }
         }
 
+        $contentView = __DIR__ . '/../Views/admin/authors.php';
         require_once __DIR__ . '/../Views/admin/dashboard.php';
     }
 
@@ -71,6 +72,7 @@ class AuthorController extends Controller
         $totalAuthors = Author::getTotalCount();
         $totalPages = (int) ceil($totalAuthors / $perPage);
 
+        $contentView = __DIR__ . '/../Views/admin/authors.php';
         require_once __DIR__ . '/../Views/admin/dashboard.php';
     }
 }

@@ -21,7 +21,7 @@ class HomeController
         $totalAuthors = Author::getTotalCount();
         $totalPages = (int) ceil($totalAuthors / $perPage);
 
-        $contentView = __DIR__ . '/../Views/public/authors.php';
+        $contentView = __DIR__ . '/../Views/public/authors_list.php';
         require_once __DIR__ . '/../Views/public/home.php';
     }
 }
