@@ -40,6 +40,11 @@ switch ($route) {
         $controller->create();
         break;
     
+    case 'admin/authors/edit':
+        $controller = new AuthorController();
+        $controller->edit();
+        break;
+
     case 'authors':
         $controller = new HomeController();
         $controller->authors();

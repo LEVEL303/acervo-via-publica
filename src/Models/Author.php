@@ -20,6 +20,19 @@ class Author
         return $stmt->fetch();
     }
 
+    public static function findById(int $id): array|false
+    {
+        $db = Database::getConnection();
+
+        $query = "SELECT * FROM authors WHERE id = :id";
+
+        $stmt = $db->prepare($query);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetch();
+    }
+
     public static function create(string $name, string $biography, ?string $photoUrl): bool
     {
         $db = Database::getConnection();
@@ -59,5 +72,20 @@ class Author
         $db = Database::getConnection();
         $query = "SELECT COUNT(*) FROM authors";
         return (int) $db->query($query)->fetchColumn();
+    }
+
+    public static function update(int $id, string $name, string $biography, ?string $photoUrl): bool
+    {
+        $db = Database::getConnection();
+
+        $query = "UPDATE authors SET name = :name, biography = :biography, photo_url = :photoUrl WHERE id = :id";
+
+        $stmt = $db->prepare($query);
+        $stmt->bindValue(':name', $name, PDO::PARAM_STR);
+        $stmt->bindValue(':biography', $biography, PDO::PARAM_STR);
+        $stmt->bindValue(':photoUrl', $photoUrl, PDO::PARAM_STR);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+
+        return $stmt->execute();
     }
 }

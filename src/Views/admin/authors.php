@@ -1,6 +1,6 @@
 <?php 
     $action = $_GET['action'] ?? 'list';
-    if ($action === 'list'): 
+    if ($action === 'list' && isset($authors) && isset($page) && isset($totalPages)): 
 ?>
     <div class="bg-white rounded-lg shadow p-6">
         <div class="flex justify-between items-center mb-6">
@@ -38,7 +38,7 @@
                                         class="text-indigo-600 hover:text-indigo-900">
                                     Ver mais
                                 </button>
-                                <a href="#" class="text-amber-600 hover:text-amber-900">Editar</a>
+                                <a href="?route=admin/authors/edit&action=edit&id=<?= $author['id'] ?>" class="text-amber-600 hover:text-amber-900">Editar</a>
                                 <a href="#" class="text-red-600 hover:text-red-900">Excluir</a>
                             </td>
                         </tr>
@@ -79,6 +79,40 @@
             </div>
         </form>
     </div>
+
+<?php elseif ($action == 'edit' && isset($author)): ?>
+    <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-6">Editar Autor</h2>
+        
+        <form action="?route=admin/authors/edit&action=edit&id=<?= $author['id'] ?>" method="POST" enctype="multipart/form-data" class="space-y-4">
+            <div>
+                <label for="name" class="block text-sm font-medium text-gray-700">Nome do Autor</label>
+                <input type="text" name="name" id="name" value="<?= htmlspecialchars($author['name']) ?>" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+            </div>
+
+            <div>
+                <label for="biography" class="block text-sm font-medium text-gray-700">Biografia</label>
+                <textarea name="biography" id="biography" rows="4" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"><?= htmlspecialchars($author['biography']) ?></textarea>
+            </div>
+
+            <div>
+                <label for="photo" class="block text-sm font-medium text-gray-700">Foto do Autor (Opcional)</label>
+                <?php if (!empty($author['photo_url'])): ?>
+                    <div class="my-2 flex items-center space-x-3">
+                        <img src="<?= htmlspecialchars($author['photo_url']) ?>" alt="Foto atual" class="w-16 h-16 object-cover rounded-full border">
+                        <span class="text-xs text-gray-500">Foto atual cadastrada. Envie um novo arquivo apenas se quiser alterá-la.</span>
+                    </div>
+                <?php endif; ?>
+                <input type="file" name="photo" id="photo" accept="image/*" class="mt-1 block w-fit text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+            </div>
+
+            <div class="flex justify-end space-x-3 pt-4">
+                <a href="?route=admin/authors" class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">Cancelar</a>
+                <button type="submit" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">Salvar Alterações</button>
+            </div>
+        </form>
+    </div>
+    
 <?php endif; ?>
 
 
