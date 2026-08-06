@@ -30,7 +30,7 @@
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
                                 <button type="button" 
-                                        onclick="openModal(
+                                        onclick="openAuthorModal(
                                             '<?= htmlspecialchars(addslashes($author['name'])) ?>', 
                                             '<?= htmlspecialchars(addslashes($author['biography'])) ?>', 
                                             '<?= htmlspecialchars($author['photo_url'] ?? '') ?>'
@@ -39,7 +39,11 @@
                                     Ver mais
                                 </button>
                                 <a href="?route=admin/authors/edit&action=edit&id=<?= $author['id'] ?>" class="text-amber-600 hover:text-amber-900">Editar</a>
-                                <a href="#" class="text-red-600 hover:text-red-900">Excluir</a>
+                                <button type="button" 
+                                        onclick="openDeleteModal(<?= $author['id'] ?>, '<?= htmlspecialchars(addslashes($author['name'])) ?>')" 
+                                        class="text-red-600 hover:text-red-900">
+                                    Excluir
+                                </button>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -116,12 +120,11 @@
 <?php endif; ?>
 
 
-
 <div id="authorModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-lg max-w-lg w-full p-6 shadow-xl relative space-y-4">
         <div class="flex justify-between items-center border-b pb-3">
             <h3 id="modalName" class="text-lg font-bold text-gray-800"></h3>
-            <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 font-bold text-xl">&times;</button>
+            <button onclick="closeAuthorModal()" class="text-gray-400 hover:text-gray-600 font-bold text-xl">&times;</button>
         </div>
         
         <div class="flex flex-col items-center space-y-3">
@@ -135,13 +138,33 @@
         </div>
 
         <div class="flex justify-end pt-2">
-            <button onclick="closeModal()" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md text-sm font-medium hover:bg-gray-300">Fechar</button>
+            <button onclick="closeAuthorModal()" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md text-sm font-medium hover:bg-gray-300">Fechar</button>
         </div>
     </div>
 </div>
 
+<div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-lg max-w-md w-full p-6 shadow-xl space-y-4">
+        <h3 class="text-lg font-bold text-gray-800">Confirmar Exclusão</h3>
+        
+        <p class="text-sm text-gray-600">
+            Tem certeza de que deseja excluir o autor <strong id="deleteAuthorName"></strong>? Esta ação não poderá ser desfeita.
+        </p>
+
+        <form action="?route=admin/authors/delete" method="POST" class="flex justify-end space-x-3 pt-2">
+            <input type="hidden" name="id" id="deleteAuthorId" value="">
+            <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md text-sm font-medium hover:bg-gray-300 transition-colors">
+                Cancelar
+            </button>
+            <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-md text-sm font-medium hover:bg-red-700 transition-colors">
+                Excluir
+            </button>
+        </form>
+    </div>
+</div>
+
 <script>
-    function openModal(name, bio, photoUrl) {
+    function openAuthorModal(name, bio, photoUrl) {
         document.getElementById('modalName').textContent = name;
         document.getElementById('modalBio').textContent = bio;
 
@@ -160,7 +183,17 @@
         document.getElementById('authorModal').classList.remove('hidden');
     }
 
-    function closeModal() {
+    function closeAuthorModal() {
         document.getElementById('authorModal').classList.add('hidden');
+    }
+
+    function openDeleteModal(id, name) {
+        document.getElementById('deleteAuthorId').value = id;
+        document.getElementById('deleteAuthorName').textContent = name;
+        document.getElementById('deleteModal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+        document.getElementById('deleteModal').classList.add('hidden');
     }
 </script>

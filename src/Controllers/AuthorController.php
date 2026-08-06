@@ -150,4 +150,35 @@ class AuthorController extends Controller
         $contentView = __DIR__ . '/../Views/admin/authors.php';
         require_once  __DIR__ . '/../Views/admin/dashboard.php';
     }
+
+    public function delete(): void
+    {
+        $this->requireAdmin();
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+
+            if ($id) {
+                $author = Author::findById($id); 
+
+                if ($author) {
+                    $photoUrl = $author['photo_url'];
+
+                    if (Author::delete($id)) {
+
+                        if (!empty($photoUrl) && file_exists(__DIR__ . '/../../public/' . $photoUrl)) {
+                            unlink(__DIR__ . '/../../public/' . $photoUrl);
+                        }
+
+                        $_SESSION['success'] = "Autor excluído com sucesso!";
+                    } else {
+                        $_SESSION['error'] = "Erro interno ao excluir autor.";
+                    }
+                }
+            }
+        }
+
+        header('Location: ?route=admin/authors');
+        exit;
+    }
 }

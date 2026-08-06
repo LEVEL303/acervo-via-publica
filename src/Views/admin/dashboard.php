@@ -38,6 +38,12 @@
         </aside>
 
         <main class="flex-1 p-8">
+            <?php 
+                $success = $success ?? $_SESSION['success'] ?? null;
+                $error = $error ?? $_SESSION['error'] ?? null;
+
+                unset($_SESSION['success'], $_SESSION['error']);
+            ?>
             <?php if (isset($success)): ?>
                 <div id="success-alert" class="flex mb-5 items-center justify-between rounded-lg border border-green-300 bg-green-100 px-4 py-3 text-green-800">
                     <span><?= $success ?></span>

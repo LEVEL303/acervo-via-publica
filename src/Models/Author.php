@@ -88,4 +88,16 @@ class Author
 
         return $stmt->execute();
     }
+
+    public static function delete(int $id): bool
+    {
+        $db = Database::getConnection();
+
+        $query = "DELETE FROM authors WHERE id = :id";
+
+        $stmt = $db->prepare($query);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        
+        return $stmt->execute();
+    }
 }
