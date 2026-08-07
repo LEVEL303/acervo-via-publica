@@ -47,31 +47,49 @@ class Author
         return $stmt->execute();
     }
 
-    public static function getPaginated(int $page = 1, int $perPage = 30): array
+    public static function getPaginated(int $page = 1, int $perPage = 30, string $search = ''): array
     {
         $db = Database::getConnection();
         $offset = ($page - 1) * $perPage;
 
-        $query = "SELECT a.*, COUNT(ab.book_id) AS total_books
-                  FROM authors a 
-                  LEFT JOIN author_book ab ON a.id = ab.author_id
-                  GROUP BY a.id
-                  ORDER BY a.name ASC
-                  LIMIT :limit OFFSET :offset";
+        $query = "SELECT a.*, COUNT(ab.book_id) AS total_books FROM authors a 
+                  LEFT JOIN author_book ab ON a.id = ab.author_id";
+        
+        if (!empty($search)) {
+            $query .= " WHERE a.name LIKE :search";
+        }
+
+        $query .= " GROUP BY a.id ORDER BY a.name ASC LIMIT :limit OFFSET :offset";
 
         $stmt = $db->prepare($query);
-        $stmt->bindValue('limit', $perPage, PDO::PARAM_INT);
-        $stmt->bindValue('offset', $offset, PDO::PARAM_INT);
+        if (!empty($search)) {
+            $stmt->bindValue(':search', '%' . $search . '%', PDO::PARAM_STR);
+        }
+        $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
         $stmt->execute();
 
         return $stmt->fetchAll();
     }
 
-    public static function getTotalCount(): int
+    public static function getTotalCount(string $search = ''): int
     {
         $db = Database::getConnection();
         $query = "SELECT COUNT(*) FROM authors";
-        return (int) $db->query($query)->fetchColumn();
+
+        if (!empty($search)) {
+            $query .= " WHERE name LIKE :search";
+        }
+
+        $stmt = $db->prepare($query);
+
+        if (!empty($search)) {
+            $stmt->bindValue(':search', '%' . $search . '%', PDO::PARAM_STR);
+        }
+
+        $stmt->execute();
+
+        return (int) $stmt->fetchColumn();
     }
 
     public static function update(int $id, string $name, string $biography, ?string $photoUrl): bool

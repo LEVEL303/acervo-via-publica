@@ -1,63 +1,82 @@
 <?php 
     $action = $_GET['action'] ?? 'list';
-    if ($action === 'list' && isset($authors) && isset($page) && isset($totalPages)): 
+    if ($action === 'list'): 
 ?>
     <div class="bg-white rounded-lg shadow p-6">
         <div class="flex justify-between items-center mb-6">
             <h2 class="text-xl font-bold text-gray-800">Autores</h2>
+
+            <form action="index.php" method="GET" class="flex items-center gap-2 w-full sm:w-auto">
+                <input type="hidden" name="route" value="admin/authors">
+                <input type="text" name="search" value="<?= htmlspecialchars($search ?? '') ?>" placeholder="Buscar autor por nome..." class="px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 w-full sm:w-64">
+                <button type="submit" class="bg-gray-800 hover:bg-gray-900 text-white px-3 py-1.5 rounded-md text-sm font-medium transition-colors">
+                    Buscar
+                </button>
+                <?php if (!empty($search)): ?>
+                    <a href="?route=admin/authors" class="text-xs text-gray-500 hover:text-gray-700 underline">Limpar</a>
+                <?php endif; ?>
+            </form>
+
             <a href="?route=admin/authors/create&action=create" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-md text-sm font-medium shadow transition-colors">
                 Cadastrar Autor
             </a>
         </div>
 
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50">
-                    <tr>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nome</th>
-                        <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Livros Cadastrados</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
-                    </tr>
-                </thead>
-                <tbody class="bg-white divide-y divide-gray-200">
-                    <?php foreach ($authors as $author): ?>
+        <?php if (empty($authors)): ?>
+            <p class="col-span-full text-center text-gray-500 py-8">Nenhum autor encontrado.</p>
+        <?php else: ?>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
                         <tr>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                <?= htmlspecialchars($author['name']) ?>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
-                                <?= htmlspecialchars($author['total_books']) ?>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
-                                <button type="button" 
-                                        onclick="openAuthorModal(
-                                            '<?= htmlspecialchars(addslashes($author['name'])) ?>', 
-                                            '<?= htmlspecialchars(addslashes($author['biography'])) ?>', 
-                                            '<?= htmlspecialchars($author['photo_url'] ?? '') ?>'
-                                        )" 
-                                        class="text-indigo-600 hover:text-indigo-900">
-                                    Ver mais
-                                </button>
-                                <a href="?route=admin/authors/edit&action=edit&id=<?= $author['id'] ?>" class="text-amber-600 hover:text-amber-900">Editar</a>
-                                <button type="button" 
-                                        onclick="openDeleteModal(<?= $author['id'] ?>, '<?= htmlspecialchars(addslashes($author['name'])) ?>')" 
-                                        class="text-red-600 hover:text-red-900">
-                                    Excluir
-                                </button>
-                            </td>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nome</th>
+                            <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Livros Cadastrados</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
                         </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="flex justify-between items-center mt-6 pt-4 border-t border-gray-200">
-            <span class="text-sm text-gray-600">Página <?= $page . ' de ' . $totalPages ?></span>
-            <div class="space-x-2">
-                <a href="?route=admin/authors&page=<?= (($page - 1) >= 1) ? ($page - 1) : $page ?>" class="px-3 py-1 border rounded text-sm bg-gray-50 hover:bg-gray-100">Anterior</a>
-                <a href="?route=admin/authors&page=<?= (($page + 1) <= $totalPages) ? ($page + 1) : $page ?>" class="px-3 py-1 border rounded text-sm bg-gray-50 hover:bg-gray-100">Próxima</a>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        <?php foreach ($authors as $author): ?>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                    <?= htmlspecialchars($author['name']) ?>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
+                                    <?= htmlspecialchars($author['total_books']) ?>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                                    <button type="button" 
+                                            onclick="openAuthorModal(
+                                                '<?= htmlspecialchars(addslashes($author['name'])) ?>', 
+                                                '<?= htmlspecialchars(addslashes($author['biography'])) ?>', 
+                                                '<?= htmlspecialchars($author['photo_url'] ?? '') ?>'
+                                            )" 
+                                            class="text-indigo-600 hover:text-indigo-900">
+                                        Ver mais
+                                    </button>
+                                    <a href="?route=admin/authors/edit&action=edit&id=<?= $author['id'] ?>" class="text-amber-600 hover:text-amber-900">Editar</a>
+                                    <button type="button" 
+                                            onclick="openDeleteModal(<?= $author['id'] ?>, '<?= htmlspecialchars(addslashes($author['name'])) ?>')" 
+                                            class="text-red-600 hover:text-red-900">
+                                        Excluir
+                                    </button>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
             </div>
-        </div>
+        <?php endif; ?>
+
+        <?php if (isset($page) && isset($totalPages) && $totalPages > 1): ?>
+            <div class="flex justify-between items-center mt-6 pt-4 border-t border-gray-200">
+                <span class="text-sm text-gray-600">Página <?= $page . ' de ' . max(1, $totalPages) ?></span>
+                <div class="space-x-2">
+                    <?php $searchQuery = !empty($search) ? '&search=' . urlencode($search) : ''; ?>
+                    <a href="?route=admin/authors&page=<?= max(1, $page - 1) . $searchQuery ?>" class="px-3 py-1 border rounded text-sm bg-gray-50 hover:bg-gray-100">Anterior</a>
+                    <a href="?route=admin/authors&page=<?= min(max(1, $totalPages), $page + 1) . $searchQuery ?>" class="px-3 py-1 border rounded text-sm bg-gray-50 hover:bg-gray-100">Próxima</a>
+                </div>
+            </div>
+        <?php endif; ?>
     </div>
     
 <?php elseif ($action === 'create'): ?>
