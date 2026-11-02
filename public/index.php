@@ -2,6 +2,7 @@
 
 use src\Controllers\AuthController;
 use src\Controllers\AuthorController;
+use src\Controllers\BookController;
 use src\Controllers\HomeController;
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -53,6 +54,20 @@ switch ($route) {
     case 'authors':
         $controller = new HomeController();
         $controller->authors();
+        break;
+
+    case 'admin/books':
+        if (!isset($_SESSION['admin_id'])) {
+            header('Location: ?route=login');
+            exit;
+        }
+        $contentView = __DIR__ . '/../src/Views/admin/books.php';
+        require_once __DIR__ . '/../src/Views/admin/dashboard.php';
+        break;
+        
+    case 'admin/books/create':
+        $controller = new BookController();
+        $controller->create();
         break;
 
     case 'home':

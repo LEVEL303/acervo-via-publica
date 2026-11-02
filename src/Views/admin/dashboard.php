@@ -34,7 +34,7 @@
         <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col p-4 space-y-2 shadow-inner">
             <span class="text-xs font-semibold text-slate-500 uppercase px-3 mb-2">Gerenciamento</span>
             <a href="?route=admin/authors" class="flex items-center px-3 py-2 rounded-md hover:bg-slate-800 hover:text-white transition-colors">Autores</a>
-            <a href="#" class="flex items-center px-3 py-2 rounded-md hover:bg-slate-800 hover:text-white transition-colors">Livros</a>
+            <a href="?route=admin/books" class="flex items-center px-3 py-2 rounded-md hover:bg-slate-800 hover:text-white transition-colors">Livros</a>
         </aside>
 
         <main class="flex-1 p-8">

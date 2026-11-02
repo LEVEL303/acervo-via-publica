@@ -1,5 +1,12 @@
 public/uploads/*
-!public/uploads/.gitkeep
+!public/uploads/covers/
+!public/uploads/books/
+
+public/uploads/covers/*
+!public/uploads/covers/.gitkeep
+
+public/uploads/books/*
+!public/uploads/books/.gitkeep
 
 .DS_Store
 Thumbs.db

@@ -7,6 +7,20 @@ use PDO;
 
 class Author 
 {
+    public static function create(string $name, string $biography, ?string $photoUrl): bool
+    {
+        $db = Database::getConnection();
+
+        $query = "INSERT INTO authors (name, biography, photo_url) VALUES (:name, :biography, :photoUrl)";
+       
+        $stmt = $db->prepare($query);
+        $stmt->bindValue(':name', $name, PDO::PARAM_STR);
+        $stmt->bindValue(':biography', $biography, PDO::PARAM_STR);
+        $stmt->bindValue(':photoUrl', $photoUrl, PDO::PARAM_STR);
+
+        return $stmt->execute();
+    }
+
     public static function findByName(string $name): array|false
     {
         $db = Database::getConnection();
@@ -33,18 +47,25 @@ class Author
         return $stmt->fetch();
     }
 
-    public static function create(string $name, string $biography, ?string $photoUrl): bool
+    public static function getGroup(array $authorIds): array
     {
         $db = Database::getConnection();
 
-        $query = "INSERT INTO authors (name, biography, photo_url) VALUES (:name, :biography, :photoUrl)";
-       
-        $stmt = $db->prepare($query);
-        $stmt->bindValue(':name', $name, PDO::PARAM_STR);
-        $stmt->bindValue(':biography', $biography, PDO::PARAM_STR);
-        $stmt->bindValue(':photoUrl', $photoUrl, PDO::PARAM_STR);
+        $placeholders = implode(',', array_fill(0, count($authorIds), '?'));
 
-        return $stmt->execute();
+        $query = "SELECT * FROM authors WHERE id IN ($placeholders)";
+
+        $stmt = $db->prepare($query);
+        $stmt->execute($authorIds);
+
+        return $stmt->fetchAll();
+    }
+
+    public static function getAll(): array
+    {
+        $db = Database::getConnection();
+        $query = "SELECT id, name FROM authors ORDER BY name ASC";
+        return $db->query($query)->fetchAll();
     }
 
     public static function getPaginated(int $page = 1, int $perPage = 30, string $search = ''): array
