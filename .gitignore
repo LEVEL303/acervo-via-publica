@@ -1,12 +1,16 @@
 public/uploads/*
-!public/uploads/covers/
+!public/uploads/authors/
 !public/uploads/books/
+!public/uploads/covers/
 
-public/uploads/covers/*
-!public/uploads/covers/.gitkeep
+public/uploads/authors/*
+!public/uploads/authors/.gitkeep
 
 public/uploads/books/*
 !public/uploads/books/.gitkeep
+
+public/uploads/covers/*
+!public/uploads/covers/.gitkeep
 
 .DS_Store
 Thumbs.db

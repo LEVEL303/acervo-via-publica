@@ -20,38 +20,39 @@ class AuthorController extends Controller
 
             if (empty($name) || empty($biography)) {
                 $error = "Por favor, preencha todos os campos obrigatórios.";
+            } elseif (Author::findByName($name)) {
+                $error = "O autor informado já está cadastrado no sistema.";
             } else {
-                
-                if (Author::findByName($name)) {
-                    $error = "O autor informado já está cadastrado no sistema.";
-                } else {
 
-                    if (isset($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK) {
-                        $fileName = $_FILES['photo']['name'];
-                        $fileTmpPath = $_FILES['photo']['tmp_name'];
-                        $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+                if (isset($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK) {
+                    $fileName = $_FILES['photo']['name'];
+                    $fileTmpPath = $_FILES['photo']['tmp_name'];
+                    $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
 
-                        $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+                    $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
 
-                        if (in_array($fileExtension, $allowedExtensions)) {
-                            $newFileName = md5(time() . $fileName) . '.' . $fileExtension;
-                            $destPath = __DIR__ . '/../../public/uploads/' . $newFileName;
+                    if (in_array($fileExtension, $allowedExtensions)) {
+                        $newFileName = md5(time() . $fileName) . '.' . $fileExtension;
+                        $destPath = __DIR__ . '/../../public/uploads/authors/' . $newFileName;
 
-                            if (move_uploaded_file($fileTmpPath, $destPath)) {
-                                $photoUrl = 'uploads/' . $newFileName;
-                            } else {
-                                $error = "Erro interno ao salvar a imagem.";
-                            }
-
+                        if (move_uploaded_file($fileTmpPath, $destPath)) {
+                            $photoUrl = 'uploads/authors/' . $newFileName;
                         } else {
-                            $error = "Formato de imagem inválido.";
-                        } 
-                    }
+                            $error = "Erro interno ao salvar a imagem.";
+                        }
 
-                    if (!$error && Author::create($name, $biography, $photoUrl)) {
-                        $success = "Autor cadastrado com sucesso!";
-                    } elseif (!$error) {
-                        $error = "Erro interno ao salvar o autor.";
+                    } else {
+                        $error = "Formato de imagem inválido.";
+                    } 
+                }
+
+                if (!$error && Author::create($name, $biography, $photoUrl)) {
+                    $success = "Autor cadastrado com sucesso!";
+                } elseif (!$error) {
+                    $error = "Erro interno ao salvar o autor.";
+
+                    if ($photoUrl && file_exists(__DIR__ . '/../../public/' . $photoUrl)) {
+                        unlink(__DIR__ . '/../../public/' . $photoUrl);
                     }
                 }
             }
@@ -103,47 +104,44 @@ class AuthorController extends Controller
 
             if (empty($name) || empty($biography)) {
                 $error = "Por favor, preencha todos os campos obrigatórios.";
+            } elseif ($name != $author['name'] && Author::findByName($name)) {
+                $error = "O nome informado já pertence a outro autor cadastrado no sistema.";
             } else {
 
-                if ($name != $author['name'] && Author::findByName($name)) {
-                    $error = "O nome informado já pertence a outro autor cadastrado no sistema.";
-                } else {
+                if (isset($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK) {
+                    $fileName = $_FILES['photo']['name'];
+                    $fileTmpPath = $_FILES['photo']['tmp_name'];
+                    $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+                    
+                    $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
 
-                    if (isset($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK) {
-                        $fileName = $_FILES['photo']['name'];
-                        $fileTmpPath = $_FILES['photo']['tmp_name'];
-                        $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-                        
-                        $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+                    if (in_array($fileExtension, $allowedExtensions)) {
+                        $newFileName = md5(time() . $fileName) . '.' . $fileExtension;
+                        $destPath = __DIR__ . '/../../public/uploads/authors/' . $newFileName;
 
-                        if (in_array($fileExtension, $allowedExtensions)) {
-                            $newFileName = md5(time() . $fileName) . '.' . $fileExtension;
-                            $destPath = __DIR__ . '/../../public/uploads/' . $newFileName;
-
-                            if (move_uploaded_file($fileTmpPath, $destPath)) {
-                                
-                                if (!empty($photoUrl) && file_exists(__DIR__ . '/../../public/' . $photoUrl)) {
-                                    unlink(__DIR__ . '/../../public/' . $photoUrl);
-                                }
-
-                                $photoUrl = 'uploads/' . $newFileName;
-                            } else {
-                                $error = "Erro interno ao salvar a imagem.";
+                        if (move_uploaded_file($fileTmpPath, $destPath)) {
+                            
+                            if (!empty($photoUrl) && file_exists(__DIR__ . '/../../public/' . $photoUrl)) {
+                                unlink(__DIR__ . '/../../public/' . $photoUrl);
                             }
-                        } else {
-                            $error = "Formato de imagem inválido.";
-                        }
-                    }
 
-                    if (!$error && Author::update($id, $name, $biography, $photoUrl)) {
-                        $success = "Autor atualizado com sucesso!";
-                        
-                        $author['name'] = $name;
-                        $author['biography'] = $biography;
-                        $author['photo_url'] = $photoUrl; 
-                    } elseif (!$error) {
-                        $error = "Erro interno ao atualizar o autor.";
+                            $photoUrl = 'uploads/authors/' . $newFileName;
+                        } else {
+                            $error = "Erro interno ao salvar a imagem.";
+                        }
+                    } else {
+                        $error = "Formato de imagem inválido.";
                     }
+                }
+
+                if (!$error && Author::update($id, $name, $biography, $photoUrl)) {
+                    $success = "Autor atualizado com sucesso!";
+                    
+                    $author['name'] = $name;
+                    $author['biography'] = $biography;
+                    $author['photo_url'] = $photoUrl; 
+                } elseif (!$error) {
+                    $error = "Erro interno ao atualizar o autor.";
                 }
             }
         }
