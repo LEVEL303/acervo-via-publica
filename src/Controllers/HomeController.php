@@ -3,6 +3,7 @@
 namespace src\Controllers;
 
 use src\Models\Author;
+use src\Models\Book;
 
 class HomeController
 {
@@ -23,6 +24,27 @@ class HomeController
         $totalPages = (int) ceil($totalAuthors / $perPage);
 
         $contentView = __DIR__ . '/../Views/public/authors_list.php';
+        require_once __DIR__ . '/../Views/public/home.php';
+    }
+
+    public function author(): void
+    {
+        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        if (!$id) {
+            header('Location: ?route=authors');
+            exit;
+        }
+
+        $author = Author::findById($id);
+        if (!$author) {
+            header('Location: ?route=authors');
+            exit;
+        }
+
+        $books = Book::getByAuthorId($id);
+        $totalBooks = count($books);
+
+        $contentView = __DIR__ . '/../Views/public/author_details.php';
         require_once __DIR__ . '/../Views/public/home.php';
     }
 }

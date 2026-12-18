@@ -39,7 +39,7 @@ class Book
         try {
             $db->beginTransaction();
 
-            $queryBook = "INSERT INTO books (title, description, pages_number, cover_image_url, file_url) 
+            $queryBook = "INSERT INTO books (title, description, pages_number, cover_image_url, file_url)
                           VALUES (:title, :description, :pagesNumber, :coverImageUrl, :fileUrl)";
             
             $stmt = $db->prepare($queryBook);
@@ -69,5 +69,21 @@ class Book
             $db->rollBack();
             return false;
         }
+    }
+
+    public static function getByAuthorId(int $authorId): array
+    {
+        $db = Database::getConnection();
+
+        $query = "SELECT b.id, b.title, b.cover_image_url FROM books b
+                  INNER JOIN author_book ab ON b.id = ab.book_id
+                  WHERE ab.author_id = :authorId
+                  ORDER BY b.title ASC";
+
+        $stmt = $db->prepare($query);
+        $stmt->bindValue(':authorId', $authorId, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll();
     }
 }

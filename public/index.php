@@ -36,7 +36,7 @@ switch ($route) {
         $controller->index();
         break;
 
-    case 'admin/authors/create':       
+    case 'admin/authors/create':
         $controller = new AuthorController();
         $controller->create();
         break;
@@ -51,11 +51,6 @@ switch ($route) {
         $controller->delete();
         break;
 
-    case 'authors':
-        $controller = new HomeController();
-        $controller->authors();
-        break;
-
     case 'admin/books':
         if (!isset($_SESSION['admin_id'])) {
             header('Location: ?route=login');
@@ -68,6 +63,16 @@ switch ($route) {
     case 'admin/books/create':
         $controller = new BookController();
         $controller->create();
+        break;
+
+    case 'authors':
+        $controller = new HomeController();
+        $controller->authors();
+        break;
+
+    case 'author':
+        $controller = new HomeController();
+        $controller->author();
         break;
 
     case 'home':

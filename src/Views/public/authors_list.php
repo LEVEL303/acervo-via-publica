@@ -18,7 +18,7 @@
         <p class="col-span-full text-center text-gray-500 py-8">Nenhum autor encontrado.</p>
     <?php else: ?>
         <?php foreach ($authors as $author): ?>
-            <a href="#" class="bg-white rounded-lg shadow hover:shadow-md transition-shadow p-4 flex flex-col items-center text-center group">
+            <a href="?route=author&id=<?= (int) $author['id'] ?>" class="bg-white rounded-lg shadow hover:shadow-md transition-shadow p-4 flex flex-col items-center text-center group">
                 <div class="w-24 h-24 mb-3 rounded-full overflow-hidden bg-gray-100 flex items-center justify-center border">
                     <?php if (!empty($author['photo_url'])): ?>
                         <img src="<?= htmlspecialchars($author['photo_url']) ?>" alt="<?= htmlspecialchars($author['name']) ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
@@ -32,7 +32,7 @@
             </a>
         <?php endforeach; ?>
     <?php endif; ?>
-</div>    
+</div>
 
 <?php if (isset($page) && isset($totalPages) && $totalPages > 1): ?>
     <div class="flex justify-between items-center mt-8 pt-4 border-t border-gray-200">
